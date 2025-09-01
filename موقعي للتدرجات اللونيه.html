@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Gradient Replicator — Aurora / Swirl / Neon</title>
+<style>
+  :root{
+    --bg:#0b0b10;
+    --blur:44px;
+    --sat:120%;
+    --speed:18s;
+    --mode: aurora;
+    --c1:#ff0050;
+    --c2:#00f2ea;
+    --c3:#6a00ff;
+    --c4:#ffce00;
+    --c5:#00ff87;
+  }
+
+  @property --x1 { syntax: '<percentage>'; inherits: false; initial-value: 20%; }
+  @property --y1 { syntax: '<percentage>'; inherits: false; initial-value: 20%; }
+  @property --x2 { syntax: '<percentage>'; inherits: false; initial-value: 80%; }
+  @property --y2 { syntax: '<percentage>'; inherits: false; initial-value: 30%; }
+  @property --x3 { syntax: '<percentage>'; inherits: false; initial-value: 40%; }
+  @property --y3 { syntax: '<percentage>'; inherits: false; initial-value: 75%; }
+  @property --ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+  body{
+    margin:0; background:linear-gradient(180deg,#0a0a0f,#0b0b10);
+    color:#e7e7ea; font-family:system-ui,Segoe UI,Roboto,Arial;
+    -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
+  }
+  .app{
+    min-height:100svh; display:grid; grid-template-rows:auto 1fr auto;
+  }
+  header,footer{
+    padding:12px 16px; backdrop-filter:saturate(140%) blur(8px);
+    background:rgba(12,12,18,.35); border-bottom:1px solid #242433;
+  }
+  footer{ border-top:1px solid #242433; border-bottom:none; }
+  header h1{ margin:0; font-size:18px; letter-spacing:.3px }
+  .grid{
+    display:grid; gap:16px; grid-template-columns: 1fr 340px;
+    padding:16px; align-items:stretch;
+  }
+  @media (max-width:900px){ .grid{ grid-template-columns:1fr; } }
+
+  .preview-wrap{
+    position:relative; border:1px solid #26263a; border-radius:16px; overflow:hidden;
+    background:#0b0b10;
+    box-shadow:0 10px 40px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.02);
+  }
+  .preview{
+    aspect-ratio: 16/9; width:100%; position:relative; isolation:isolate;
+    filter:saturate(var(--sat));
+  }
+
+  .layer{
+    position:absolute; inset:0; z-index:0; will-change:transform, opacity, background, filter;
+    filter: blur(var(--blur));
+  }
+
+  .mode-aurora{
+    --x1:20%; --y1:20%;
+    --x2:80%; --y2:30%;
+    --x3:40%; --y3:75%;
+    background:
+      radial-gradient(65% 85% at var(--x1) var(--y1), color-mix(in hsl, var(--c1) 85%, transparent) 0%, transparent 60%),
+      radial-gradient(60% 80% at var(--x2) var(--y2), color-mix(in hsl, var(--c2) 85%, transparent) 0%, transparent 58%),
+      radial-gradient(80% 80% at var(--x3) var(--y3), color-mix(in hsl, var(--c3) 85%, transparent) 0%, transparent 60%),
+      radial-gradient(55% 70% at 15% 85%, color-mix(in hsl, var(--c4) 70%, transparent) 0%, transparent 55%),
+      radial-gradient(60% 60% at 95% 55%, color-mix(in hsl, var(--c5) 70%, transparent) 0%, transparent 60%);
+    mix-blend-mode: screen;
+    animation: move-blobs var(--speed) ease-in-out infinite alternate;
+  }
+
+  @keyframes move-blobs{
+    0%   { --x1:18%; --y1:22%; --x2:78%; --y2:28%; --x3:42%; --y3:78%; }
+    50%  { --x1:32%; --y1:30%; --x2:72%; --y2:40%; --x3:48%; --y3:66%; }
+    100% { --x1:22%; --y1:42%; --x2:64%; --y2:22%; --x3:56%; --y3:58%; }
+  }
+
+  .mode-swirl{
+    background:
+      conic-gradient(from var(--ang),
+        var(--c1) 0turn .12turn,
+        var(--c2) .17turn .29turn,
+        var(--c3) .34turn .45turn,
+        var(--c4) .50turn .63turn,
+        var(--c5) .68turn 1turn);
+    mix-blend-mode: screen;
+    animation: spin var(--speed) linear infinite;
+  }
+  @keyframes spin{ to{ --ang:1turn; } }
+
+  .mode-neon{
+    background:
+      radial-gradient(120% 120% at 10% 10%, var(--c1), transparent 50%),
+      radial-gradient(120% 120% at 90% 20%, var(--c2), transparent 50%),
+      radial-gradient(120% 120% at 30% 90%, var(--c3), transparent 55%),
+      radial-gradient(120% 120% at 80% 80%, var(--c4), transparent 55%);
+    mix-blend-mode: screen;
+    animation: neonPulse calc(var(--speed) * .8) ease-in-out infinite alternate;
+  }
+  @keyframes neonPulse{
+    0% { opacity:.9; transform:scale(1); filter: blur(calc(var(--blur) * .9)); }
+    100%{ opacity:1;  transform:scale(1.06); filter: blur(calc(var(--blur) * 1.1)); }
+  }
+
+  .soften{
+    position:absolute; inset:-20%; z-index:1; pointer-events:none;
+    background: radial-gradient(60% 60% at 50% 50%, rgba(255,255,255,.05), transparent 60%);
+    mix-blend-mode: soft-light; filter: blur(30px);
+  }
+  .grain{
+    position:absolute; inset:0; z-index:2; pointer-events:none; opacity:.25; mix-blend-mode:overlay;
+    background-image:
+      radial-gradient(circle at 10% 10%, rgba(255,255,255,.06) 0 1px, transparent 1px),
+      radial-gradient(circle at 50% 40%, rgba(0,0,0,.08) 0 1px, transparent 1px),
+      radial-gradient(circle at 80% 70%, rgba(255,255,255,.05) 0 1px, transparent 1px);
+    background-size: 3px 3px, 2px 2px, 4px 4px;
+  }
+
+  .panel{
+    border:1px solid #26263a; border-radius:14px; padding:12px; background:rgba(18,18,26,.6);
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.03);
+  }
+  .panel h2{ margin:.2rem 0 8px; font-size:14px; color:#cfcfe6; font-weight:600 }
+  .row{ display:flex; gap:10px; align-items:center; margin:8px 0; flex-wrap:wrap; }
+  .row label{ font-size:12px; color:#aab; }
+  .row input[type="color"]{ width:34px; height:28px; border:none; background:transparent; }
+  .row input[type="range"]{ width:160px; }
+  .mode-btns{ display:flex; gap:8px; flex-wrap:wrap }
+  .mode-btns button{
+    padding:6px 10px; font-size:12px; border-radius:8px; border:1px solid #2b2b3f;
+    background:#14141f; color:#dfe; cursor:pointer;
+  }
+  .mode-btns button.active{ background:#1f1f2f; border-color:#3c3c5a; }
+  textarea{
+    width:100%; min-height:120px; border-radius:10px; border:1px solid #2b2b3f;
+    background:#0f0f18; color:#cfe; padding:10px; font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .tips{ font-size:12px; color:#9aa; line-height:1.6 }
+  .badge{ display:inline-block; padding:2px 8px; border-radius:999px; background:#1a1a28; border:1px solid #2b2b3f; font-size:11px; color:#9fd; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>موقعي للتدرج اللوني <span class="badge">CSS / Conic / Radial / Animated</span></h1>
+  </header>
+
+  <main class="grid">
+    <section class="preview-wrap">
+      <div class="preview" id="preview">
+        <div id="layer" class="layer mode-aurora"></div>
+        <div class="soften"></div>
+        <div class="grain"></div>
+      </div>
+    </section>
+
+    <aside class="panel" id="panel">
+      <h2>الإعدادات</h2>
+      <div class="mode-btns">
+        <button data-mode="aurora" class="active">احترافي</button>
+        <button data-mode="swirl">متحرك</button>
+        <button data-mode="neon">عادي</button>
+      </div>
+
+      <div class="row">
+        <label>السرعة</label>
+        <input type="range" id="speed" min="4" max="40" value="18">
+        <label id="speedVal">18s</label>
+      </div>
+
+      <div class="row">
+        <label>الغباشية</label>
+        <input type="range" id="blur" min="0" max="100" value="44">
+        <label id="blurVal">44px</label>
+      </div>
+
+      <div class="row">
+        <label>التشبّع</label>
+        <input type="range" id="sat" min="80" max="220" value="120">
+        <label id="satVal">120%</label>
+      </div>
+
+      <div class="row">
+        <label>ألوان</label>
+        <input type="color" id="c1" value="#ff0050" title="c1">
+        <input type="color" id="c2" value="#00f2ea" title="c2">
+        <input type="color" id="c3" value="#6a00ff" title="c3">
+        <input type="color" id="c4" value="#ffce00" title="c4">
+        <input type="color" id="c5" value="#00ff87" title="c5">
+      </div>
+
+      <div class="row">
+        <button id="copyCss">انسخ CSS</button>
+        <button id="copyHtml">انسخ DIV</button>
+      </div>
+
+      <h2>الكود الناتج (CSS)</h2>
+      <textarea id="code" readonly></textarea>
+
+    </aside>
+  </main>
+
+  <footer>
+    صنع بحب Trunks للبرمجة
+  </footer>
+</div>
+
+<script>
+(function(){
+  const layer = document.getElementById('layer');
+  const code = document.getElementById('code');
+  const speed = document.getElementById('speed');
+  const blur = document.getElementById('blur');
+  const sat = document.getElementById('sat');
+  const speedVal = document.getElementById('speedVal');
+  const blurVal = document.getElementById('blurVal');
+  const satVal = document.getElementById('satVal');
+  const colors = ['c1','c2','c3','c4','c5'].map(id=>document.getElementById(id));
+
+  const setVar = (k,v)=>document.documentElement.style.setProperty(k,v);
+
+  function update(){
+    setVar('--speed', speed.value + 's');
+    setVar('--blur', blur.value + 'px');
+    setVar('--sat', sat.value + '%');
+    speedVal.textContent = speed.value + 's';
+    blurVal.textContent = blur.value + 'px';
+    satVal.textContent = sat.value + '%';
+    colors.forEach(el=> setVar('--'+el.id, el.value));
+    renderCSS();
+  }
+
+  function setMode(mode){
+    layer.className = 'layer mode-' + mode;
+    document.querySelectorAll('.mode-btns button').forEach(b=>{
+      b.classList.toggle('active', b.dataset.mode===mode);
+    });
+    renderCSS();
+  }
+
+  function renderCSS(){
+    const cs = getComputedStyle(document.documentElement);
+    const m = [...layer.classList].find(c=>c.startsWith('mode-')).replace('mode-','');
+    const out = [];
+    out.push(`:root{`);
+    out.push(`  --c1:${cs.getPropertyValue('--c1').trim()};`);
+    out.push(`  --c2:${cs.getPropertyValue('--c2').trim()};`);
+    out.push(`  --c3:${cs.getPropertyValue('--c3').trim()};`);
+    out.push(`  --c4:${cs.getPropertyValue('--c4').trim()};`);
+    out.push(`  --c5:${cs.getPropertyValue('--c5').trim()};`);
+    out.push(`  --blur:${cs.getPropertyValue('--blur').trim()};`);
+    out.push(`  --sat:${cs.getPropertyValue('--sat').trim()};`);
+    out.push(`  --speed:${cs.getPropertyValue('--speed').trim()};`);
+    out.push(`}\n`);
+    if(m==='aurora'){
+      out.push(`.layer{filter: blur(var(--blur)); mix-blend-mode: screen; animation: move-blobs var(--speed) ease-in-out infinite alternate;`);
+      out.push(`background:`);
+      out.push(`  radial-gradient(65% 85% at var(--x1) var(--y1), color-mix(in hsl, var(--c1) 85%, transparent) 0%, transparent 60%),`);
+      out.push(`  radial-gradient(60% 80% at var(--x2) var(--y2), color-mix(in hsl, var(--c2) 85%, transparent) 0%, transparent 58%),`);
+      out.push(`  radial-gradient(80% 80% at var(--x3) var(--y3), color-mix(in hsl, var(--c3) 85%, transparent) 0%, transparent 60%),`);
+      out.push(`  radial-gradient(55% 70% at 15% 85%, color-mix(in hsl, var(--c4) 70%, transparent) 0%, transparent 55%),`);
+      out.push(`  radial-gradient(60% 60% at 95% 55%, color-mix(in hsl, var(--c5) 70%, transparent) 0%, transparent 60%);`);
+      out.push(`}`);
+      out.push(`@keyframes move-blobs{`);
+      out.push(`  0%{ --x1:18%; --y1:22%; --x2:78%; --y2:28%; --x3:42%; --y3:78%; }`);
+      out.push(`  50%{ --x1:32%; --y1:30%; --x2:72%; --y2:40%; --x3:48%; --y3:66%; }`);
+      out.push(` 100%{ --x1:22%; --y1:42%; --x2:64%; --y2:22%; --x3:56%; --y3:58%; }`);
+      out.push(`}`);
+    }else if(m==='swirl'){
+      out.push(`.layer{filter: blur(var(--blur)); mix-blend-mode: screen; animation: spin var(--speed) linear infinite;`);
+      out.push(`background: conic-gradient(from var(--ang), var(--c1) 0turn .12turn, var(--c2) .17turn .29turn, var(--c3) .34turn .45turn, var(--c4) .50turn .63turn, var(--c5) .68turn 1turn);`);
+      out.push(`}\n@keyframes spin{ to{ --ang:1turn; } }`);
+    }else{
+      out.push(`.layer{filter: blur(var(--blur)); mix-blend-mode: screen; animation: neonPulse calc(var(--speed) * .8) ease-in-out infinite alternate;`);
+      out.push(`background:`);
+      out.push(`  radial-gradient(120% 120% at 10% 10%, var(--c1), transparent 50%),`);
+      out.push(`  radial-gradient(120% 120% at 90% 20%, var(--c2), transparent 50%),`);
+      out.push(`  radial-gradient(120% 120% at 30% 90%, var(--c3), transparent 55%),`);
+      out.push(`  radial-gradient(120% 120% at 80% 80%, var(--c4), transparent 55%);`);
+      out.push(`}\n@keyframes neonPulse{ 0%{opacity:.9;transform:scale(1);filter:blur(calc(var(--blur)*.9))} 100%{opacity:1;transform:scale(1.06);filter:blur(calc(var(--blur)*1.1))} }`);
+    }
+    code.value = out.join('\n');
+  }
+
+  // أحداث
+  [speed,blur,sat].forEach(el=> el.addEventListener('input', update));
+  document.querySelectorAll('.mode-btns button').forEach(btn=>{
+    btn.addEventListener('click', ()=> setMode(btn.dataset.mode));
+  });
+  ['c1','c2','c3','c4','c5'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', update);
+  });
+
+  document.getElementById('copyCss').addEventListener('click', ()=>{
+    navigator.clipboard.writeText(code.value).then(()=> toast('تم نسخ CSS ✔️'));
+  });
+  document.getElementById('copyHtml').addEventListener('click', ()=>{
+    const html = `<div class="layer mode-${[...layer.classList].find(c=>c.startsWith('mode-')).replace('mode-','')}"></div>`;
+    navigator.clipboard.writeText(html).then(()=> toast('تم نسخ DIV ✔️'));
+  });
+
+  function toast(msg){
+    const t = document.createElement('div');
+    t.textContent = msg;
+    Object.assign(t.style, {
+      position:'fixed', inset:'auto 16px 16px auto', background:'#10101a',
+      color:'#cfe', border:'1px solid #2b2b3f', padding:'8px 12px', borderRadius:'10px',
+      zIndex:9999, boxShadow:'0 10px 30px rgba(0,0,0,.4)'
+    });
+    document.body.appendChild(t);
+    setTimeout(()=> t.remove(), 1400);
+  }
+
+  update();
+})();
+</script>
+</body>
+</html>
